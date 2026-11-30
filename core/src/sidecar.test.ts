@@ -71,3 +71,33 @@ describe('FsSidecarStore', () => {
     expect(await store.list()).toHaveLength(0);
   });
 });
+
+describe('sidecar round-trip edge cases', () => {
+  it('round-trips comments with replies and no suggested edit', () => {
+    const s: Sidecar = {
+      version: 1,
+      notePath: 'n.md',
+      comments: [{
+        id: 'c1', createdAt: new Date().toISOString(), updatedAt: new Date().toISOString(),
+        body: 'note', status: 'resolved',
+        replies: [{ id: 'r1', author: 'reviewer', body: 'ack', createdAt: new Date().toISOString() }],
+      }],
+    };
+    expect(parseSidecarYaml(serializeSidecar(s))).toEqual(s);
+  });
+
+  it('FsSidecarStore rejects path escape', async () => {
+    const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'vp-'));
+    try {
+      const store = new FsSidecarStore(dir);
+      await expect(store.read('../outside.md')).rejects.toThrow(/escapes/);
+    } finally {
+      await fs.rm(dir, { recursive: true, force: true });
+    }
+  });
+
+  it('FsSidecarStore list returns empty for missing root', async () => {
+    const store = new FsSidecarStore(path.join(os.tmpdir(), 'vp-nonexistent-' + Date.now()));
+    expect(await store.list()).toEqual([]);
+  });
+});

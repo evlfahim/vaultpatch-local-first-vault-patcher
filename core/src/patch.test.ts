@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { applyEdit, applyAll, undoPatch, diffLines, renderDiff } from './patch';
+import { applyEdit, applyAll, undoPatch, undoEdit, diffLines, renderDiff } from './patch';
 import { Comment } from './types';
 
 const mkComment = (id: string, original: string, replacement: string, status: Comment['status'] = 'pending'): Comment => ({
@@ -56,5 +56,37 @@ describe('applyAll / undo', () => {
     expect(d.filter((l) => l.type === 'add')).toHaveLength(1);
     expect(renderDiff(d)).toContain('-b');
     expect(renderDiff(d)).toContain('+c');
+  });
+});
+
+describe('patch edge cases', () => {
+  it('undoEdit restores before-state', () => {
+    const r = applyEdit('a b', { original: 'b', replacement: 'c' }, 'c1');
+    expect(undoEdit(r)).toBe('a b');
+  });
+
+  it('applyAll with no pending comments returns original', () => {
+    const session = applyAll('x', [mkComment('c1', 'x', 'y', 'applied')], 'n.md');
+    expect(session.current).toBe('x');
+    expect(session.applied).toHaveLength(0);
+    expect(undoPatch(session)).toBe('x');
+  });
+
+  it('applyAll skips comments without suggestedEdit', () => {
+    const c: Comment = { id: 'c1', createdAt: '2026-01-01T00:00:00Z', updatedAt: '2026-01-01T00:00:00Z', body: 'b', status: 'pending', replies: [] };
+    const session = applyAll('hello', [c], 'n.md');
+    expect(session.current).toBe('hello');
+    expect(session.applied).toHaveLength(0);
+  });
+
+  it('applyEdit with empty original is a no-op', () => {
+    const r = applyEdit('abc', { original: 'a', replacement: '' });
+    expect(r.applied).toBe(true);
+    expect(r.after).toBe('bc');
+  });
+
+  it('diffLines handles empty before/after', () => {
+    expect(diffLines('', '')).toEqual([{ type: 'context', line: '' }]);
+    expect(diffLines('', 'a').some((l) => l.type === 'add')).toBe(true);
   });
 });
