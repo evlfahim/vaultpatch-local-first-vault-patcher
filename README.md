@@ -1,22 +1,37 @@
 # VaultPatch
 
-Local-first vault patcher: review comments turned into one-click markdown edits.
+**Local-first vault patcher: review comments turned into one-click markdown edits.**
 
-VaultPatch keeps review comments in sidecar files (`<note>.vaultpatch.yaml`) next to your markdown notes, so the vault stays clean. Each comment can carry a **suggested edit** (original → replacement) that can be applied with one click, with an inline diff preview and undo.
+VaultPatch is a local-first, Obsidian-style review tool for markdown notes. It keeps review comments in sidecar files (`<note>.vaultpatch.yaml`) next to your notes — so the vault stays clean — and turns each comment's suggested edit into a real, reviewable patch with a diff preview and undo.
+
+![VaultPatch desktop](docs/screenshots/desktop.png)
+
+![VaultPatch mobile](docs/screenshots/mobile.png)
+
+## Why VaultPatch?
+
+| Tool style | What it does | What VaultPatch adds |
+| --- | --- | --- |
+| Sidemark-style sidecars | Stores comments in sidecar files | Sidecars **plus** applied edits as real patches with a diff view |
+| Annotation-marker-style highlights | Passive highlights in the text | Actionable review: every comment can carry an **edit**, not just a note |
+| Reading-comments-style panels | Per-comment navigation | Batch **apply all** with one confirmation and an **undo** history |
+| Margin-comments-style hidden storage | Hidden comment storage | Every comment is **resolvable into a patch**, and the vault stays clean |
 
 ## Features
 
-- Select text and attach a comment with a suggested replacement (or free-text note)
+- Select text and attach a comment with a suggested replacement (or a free-text note)
 - Sidecar storage (`.vaultpatch.yaml` per note) — markdown stays clean and git-trackable
 - One-click apply of a suggested edit with inline diff preview and undo
 - Batch "apply all" with a single confirmation
 - Comment panel listing all review threads per file with resolve/reply
-- Search and filter comments across the vault
-- Local-first: no network, no accounts, plain files
+- Search and filter comments across the vault (click a result to open the note)
+- Local-first: no network, no accounts, plain files you can git-track
 - Keyboard-first workflow with hotkeys
 - Optional export of a clean note with comments stripped
 
-## Run the web app
+## Install & run
+
+Requires Node.js 18+.
 
 ```bash
 npm install
@@ -43,6 +58,14 @@ npm run typecheck
 | `Cmd/Ctrl + Z` | Undo last edit |
 | `?` | Toggle shortcuts overlay |
 | `Esc` | Close overlay |
+
+## Tests
+
+```bash
+npm test
+```
+
+Vitest covers the core library (sidecar round-trip, patch apply/undo, search, export) and the UI adapter.
 
 ## Use the core library
 
@@ -83,7 +106,7 @@ Sidecar files are written next to the note as `<note>.vaultpatch.yaml`.
 import { applyEdit, applyAll, undoPatch, undoEdit, diffLines, renderDiff } from '@vaultpatch/core';
 
 const result = applyEdit(markdown, { original: 'foo', replacement: 'bar' }, commentId);
-// result.applied, result.after, result.diff (DiffLine[])
+// result.applied, result.after, result.diff (DiffLine[]), result.replaced
 
 const session = applyAll(markdown, sidecar.comments, notePath);
 // session.current, session.applied, session.original
@@ -130,6 +153,7 @@ The web UI uses `MemorySidecarStore` and the `VaultPatchAdapter` (`src/ui/adapte
 - `core/` — framework-agnostic core library (`@vaultpatch/core`, zero UI deps)
 - `src/ui/` — vanilla TS web UI (Vite)
 - `index.html` — web UI entry
+- `docs/screenshots/` — app screenshots
 
 ## License
 
