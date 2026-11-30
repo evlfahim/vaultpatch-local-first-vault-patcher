@@ -38,4 +38,4 @@ Wrap the core as an Obsidian plugin (TypeScript, same core library) with a sideb
 - [x] 8. Add search/filter across vault sidecars and a clean-note export
 - [x] 9. Add keyboard shortcuts and hotkeys for add-comment, apply, undo
 - [x] 10. Add README: how to run the web app, how to use the core library, and how to wrap it as an Obsidian plugin
-- [ ] 11. Package core as an npm-style module and document the plugin integration path
+- [x] 11. Package core as an npm-style module and document the plugin integration path

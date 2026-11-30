@@ -100,6 +100,15 @@ const results = searchSidecars(sidecars, { query: 'todo', status: 'pending' });
 const clean = exportCleanNote(markdown, sidecar, { applyPending: true });
 ```
 
+## Packaging the core
+
+`@vaultpatch/core` is an npm-style ESM module. Build it with `npm run build` inside `core/` (emits `dist/` with `.js` + `.d.ts` + source maps) and pack with `npm pack`. The package exposes two entry points:
+
+- `@vaultpatch/core` — browser-safe (no Node APIs): types, sidecar, patch, search
+- `@vaultpatch/core/sidecar-fs` — Node-only `FsSidecarStore` (`node:fs`)
+
+`prepack` runs the build automatically, so `npm publish` / `npm pack` always ship fresh `dist/`.
+
 ## Wrap it as an Obsidian plugin
 
 The core is intentionally UI-free so it can be embedded in an Obsidian plugin:
