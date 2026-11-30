@@ -6,7 +6,41 @@
     <title>VaultPatch</title>
   </head>
   <body>
-    <div id="app"></div>
+    <div id="app">
+      <header class="topbar">
+        <div class="brand">VaultPatch</div>
+        <div class="file-picker">
+          <label class="btn">
+            Open note…
+            <input id="file-input" type="file" accept=".md,.markdown,.txt" hidden />
+          </label>
+          <span id="current-file" class="current-file">No note open</span>
+        </div>
+      </header>
+      <main class="layout">
+        <section class="editor-pane">
+          <div class="pane-header">
+            <span>Editor</span>
+            <div class="pane-actions">
+              <button id="apply-btn" class="btn primary" disabled>Apply edit</button>
+              <button id="undo-btn" class="btn" disabled>Undo</button>
+            </div>
+          </div>
+          <textarea id="editor" class="editor" placeholder="Open a markdown note to start reviewing…" spellcheck="false"></textarea>
+          <div id="diff-preview" class="diff-preview" hidden></div>
+        </section>
+        <aside class="comment-pane">
+          <div class="pane-header"><span>Review comments</span></div>
+          <form id="comment-form" class="comment-form">
+            <textarea id="new-body" placeholder="Comment body…" rows="2" required></textarea>
+            <input id="new-original" type="text" placeholder="Original text (auto-filled from selection)" />
+            <input id="new-replacement" type="text" placeholder="Suggested replacement (optional)" />
+            <button type="submit" class="btn primary">Add comment</button>
+          </form>
+          <ul id="comment-list" class="comment-list"></ul>
+        </aside>
+      </main>
+    </div>
     <script type="module" src="/src/ui/main.ts"></script>
   </body>
 </html>

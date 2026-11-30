@@ -33,7 +33,7 @@ Wrap the core as an Obsidian plugin (TypeScript, same core library) with a sideb
 - [x] 3. Implement sidecar read/write in core/sidecar.ts (.vaultpatch.yaml per note, create if missing)
 - [x] 4. Implement patch engine in core/patch.ts: apply suggested edits to markdown, produce diffs, support undo
 - [x] 5. Write unit tests for sidecar round-trip and patch apply/undo (npm test)
-- [ ] 6. Build the local web UI: file picker, editor view, comment panel, apply/undo buttons
+- [x] 6. Build the local web UI: file picker, editor view, comment panel, apply/undo buttons
 - [ ] 7. Wire UI to core via a thin adapter; add batch apply-all with confirmation
 - [ ] 8. Add search/filter across vault sidecars and a clean-note export
 - [ ] 9. Add keyboard shortcuts and hotkeys for add-comment, apply, undo
