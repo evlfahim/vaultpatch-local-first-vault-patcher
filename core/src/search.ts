@@ -51,7 +51,8 @@ export function exportCleanNote(
   let text = markdown.replace(/<!--\s*vaultpatch:[\s\S]*?-->/g, '').replace(/\n{3,}/g, '\n\n').trim();
   if (opts.applyPending) {
     const session = applyAll(text, sidecar.comments, sidecar.notePath);
-    text = session.current.trim();
+    text = session.current;
   }
+  text = text.replace(/<!--\s*vaultpatch:[\s\S]*?-->/g, '').replace(/\n{3,}/g, '\n\n').trim();
   return text;
 }

@@ -78,6 +78,10 @@ export interface ApplyEditOptions {
   all?: boolean;
 }
 
+function markerFor(commentId: string): string {
+  return `<!-- vaultpatch:applied id="${commentId}" -->`;
+}
+
 export function applyEdit(markdown: string, edit: SuggestedEdit, commentId = '', opts: ApplyEditOptions = {}): EditResult {
   const all = opts.all !== false;
   const occurrences = countOccurrences(markdown, edit.original);
@@ -94,9 +98,14 @@ export function applyEdit(markdown: string, edit: SuggestedEdit, commentId = '',
       replaced: 0,
     };
   }
-  const after = all
-    ? markdown.split(edit.original).join(edit.replacement)
-    : markdown.replace(edit.original, edit.replacement);
+  const marker = markerFor(commentId);
+  let after: string;
+  if (all) {
+    after = markdown.split(edit.original).join(edit.replacement + marker);
+  } else {
+    const idx = markdown.indexOf(edit.original);
+    after = markdown.slice(0, idx) + edit.replacement + marker + markdown.slice(idx + edit.original.length);
+  }
   const replaced = all ? occurrences : 1;
   return {
     commentId,

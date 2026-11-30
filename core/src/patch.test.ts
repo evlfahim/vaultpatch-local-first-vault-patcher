@@ -16,9 +16,9 @@ describe('applyEdit', () => {
   it('applies a suggested edit and produces a diff', () => {
     const r = applyEdit('hello world\nfoo', { original: 'world', replacement: 'there' }, 'c1');
     expect(r.applied).toBe(true);
-    expect(r.after).toBe('hello there\nfoo');
+    expect(r.after).toBe('hello there<!-- vaultpatch:applied id="c1" -->\nfoo');
     expect(r.diff.some((l) => l.type === 'del' && l.line === 'hello world')).toBe(true);
-    expect(r.diff.some((l) => l.type === 'add' && l.line === 'hello there')).toBe(true);
+    expect(r.diff.some((l) => l.type === 'add' && l.line.startsWith('hello there'))).toBe(true);
   });
 
   it('reports no-match without throwing', () => {
@@ -32,14 +32,14 @@ describe('applyEdit', () => {
     const r = applyEdit('a b a', { original: 'a', replacement: 'c' });
     expect(r.occurrences).toBe(2);
     expect(r.replaced).toBe(2);
-    expect(r.after).toBe('c b c');
+    expect(r.after).toBe('c<!-- vaultpatch:applied id="" --> b c<!-- vaultpatch:applied id="" -->');
   });
 
   it('can replace only the first occurrence', () => {
     const r = applyEdit('a b a', { original: 'a', replacement: 'c' }, '', { all: false });
     expect(r.occurrences).toBe(2);
     expect(r.replaced).toBe(1);
-    expect(r.after).toBe('c b a');
+    expect(r.after).toBe('c<!-- vaultpatch:applied id="" --> b a');
   });
 });
 
@@ -52,7 +52,7 @@ describe('applyAll / undo', () => {
       mkComment('c3', 'four', 'FOUR'),
     ];
     const session = applyAll(md, comments, 'note.md');
-    expect(session.current).toBe('ONE two\nthree FOUR');
+    expect(session.current).toBe('ONE<!-- vaultpatch:applied id="c1" --> two\nthree FOUR<!-- vaultpatch:applied id="c3" -->');
     expect(session.applied.map((e) => e.commentId)).toEqual(['c1', 'c3']);
     expect(undoPatch(session)).toBe(md);
   });
@@ -90,7 +90,7 @@ describe('patch edge cases', () => {
   it('applyEdit with empty original is a no-op', () => {
     const r = applyEdit('abc', { original: 'a', replacement: '' });
     expect(r.applied).toBe(true);
-    expect(r.after).toBe('bc');
+    expect(r.after).toBe('<!-- vaultpatch:applied id="" -->bc');
   });
 
   it('diffLines handles empty before/after', () => {
