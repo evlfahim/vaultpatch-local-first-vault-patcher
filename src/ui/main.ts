@@ -1,38 +1,21 @@
 import './styles.css';
-import {
-  MemorySidecarStore,
-  createSidecar,
-  applyEdit,
-  undoEdit,
-  renderDiff,
-  type Comment,
-  type Sidecar,
-  type EditResult,
-} from '@vaultpatch/core';
+import { VaultPatchAdapter } from './adapter';
+import type { Comment } from '@vaultpatch/core';
 
-const store = new MemorySidecarStore();
+const adapter = new VaultPatchAdapter();
 
 interface AppState {
-  notePath: string;
-  markdown: string;
-  sidecar: Sidecar;
   selectedCommentId: string | null;
-  lastEdit: EditResult | null;
 }
 
-const state: AppState = {
-  notePath: '',
-  markdown: '',
-  sidecar: createSidecar(''),
-  selectedCommentId: null,
-  lastEdit: null,
-};
+const state: AppState = { selectedCommentId: null };
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const fileInput = $<HTMLInputElement>('file-input');
 const currentFile = $('current-file');
 const editor = $<HTMLTextAreaElement>('editor');
 const applyBtn = $<HTMLButtonElement>('apply-btn');
+const applyAllBtn = $<HTMLButtonElement>('apply-all-btn');
 const undoBtn = $<HTMLButtonElement>('undo-btn');
 const diffPreview = $('diff-preview');
 const commentForm = $<HTMLFormElement>('comment-form');
@@ -41,48 +24,37 @@ const newOriginal = $<HTMLInputElement>('new-original');
 const newReplacement = $<HTMLInputElement>('new-replacement');
 const commentList = $('comment-list');
 
-function uid(): string {
-  return crypto.randomUUID();
-}
-
-function now(): string {
-  return new Date().toISOString();
-}
-
-async function persist() {
-  if (!state.notePath) return;
-  state.sidecar.notePath = state.notePath;
-  await store.write(state.sidecar);
+function escapeHtml(s: string): string {
+  return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 }
 
 function render() {
-  currentFile.textContent = state.notePath || 'No note open';
-  editor.value = state.markdown;
-  editor.disabled = !state.notePath;
-  applyBtn.disabled = !state.notePath || !state.sidecar.comments.some((c) => c.status === 'pending' && c.suggestedEdit);
-  undoBtn.disabled = !state.lastEdit;
+  currentFile.textContent = adapter.notePath || 'No note open';
+  editor.value = adapter.markdown;
+  editor.disabled = !adapter.notePath;
+  const pending = adapter.pendingWithEdits();
+  applyBtn.disabled = !adapter.notePath || pending.length === 0;
+  applyAllBtn.disabled = !adapter.notePath || pending.length === 0;
+  undoBtn.disabled = !adapter.lastEdit && !adapter.lastSession;
   renderDiffPreview();
   renderComments();
 }
 
 function renderDiffPreview() {
-  if (!state.lastEdit) {
+  const diff = adapter.lastDiff();
+  if (!diff) {
     diffPreview.hidden = true;
     diffPreview.innerHTML = '';
     return;
   }
   diffPreview.hidden = false;
-  diffPreview.innerHTML = state.lastEdit.diff
+  diffPreview.innerHTML = diff
     .map((l) => `<div class="diff-line ${l.type}">${escapeHtml((l.type === 'add' ? '+' : l.type === 'del' ? '-' : ' ') + l.line)}</div>`)
     .join('');
 }
 
-function escapeHtml(s: string): string {
-  return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-}
-
 function renderComments() {
-  const comments = state.sidecar.comments;
+  const comments = adapter.sidecar.comments;
   if (comments.length === 0) {
     commentList.innerHTML = '<li class="empty">No comments yet. Select text, add a comment, and apply suggested edits.</li>';
     return;
@@ -130,40 +102,32 @@ function renderComments() {
 }
 
 async function setStatus(id: string, status: Comment['status']) {
-  const c = state.sidecar.comments.find((x) => x.id === id);
-  if (!c) return;
-  c.status = status;
-  c.updatedAt = now();
-  await persist();
+  await adapter.setStatus(id, status);
   render();
 }
 
 async function applyComment(id: string) {
-  const c = state.sidecar.comments.find((x) => x.id === id);
-  if (!c || !c.suggestedEdit || c.status !== 'pending') return;
-  const result = applyEdit(state.markdown, c.suggestedEdit, c.id);
-  if (!result.applied) {
-    alert(`Original text not found in note: "${c.suggestedEdit.original}"`);
-    return;
+  const result = await adapter.applyComment(id);
+  if (result && !result.applied) {
+    alert(`Original text not found in note: "${result.original}"`);
   }
-  state.markdown = result.after;
-  state.lastEdit = result;
-  c.status = 'applied';
-  c.updatedAt = now();
-  await persist();
   render();
 }
 
-function undoLast() {
-  if (!state.lastEdit) return;
-  state.markdown = undoEdit(state.lastEdit);
-  const c = state.sidecar.comments.find((x) => x.id === state.lastEdit!.commentId);
-  if (c) {
-    c.status = 'pending';
-    c.updatedAt = now();
+async function applyAllPending() {
+  const pending = adapter.pendingWithEdits();
+  if (pending.length === 0) return;
+  const ok = confirm(`Apply ${pending.length} pending suggested edit${pending.length === 1 ? '' : 's'}?`);
+  if (!ok) return;
+  const session = await adapter.applyAllPending();
+  if (session && session.applied.length === 0) {
+    alert('None of the pending edits matched the note text.');
   }
-  state.lastEdit = null;
-  persist();
+  render();
+}
+
+async function undoLast() {
+  await adapter.undoLast();
   render();
 }
 
@@ -171,12 +135,8 @@ fileInput.addEventListener('change', async () => {
   const file = fileInput.files?.[0];
   if (!file) return;
   const text = await file.text();
-  state.notePath = file.name;
-  state.markdown = text;
-  state.sidecar = await store.read(file.name);
-  state.sidecar.notePath = file.name;
+  await adapter.openNote(file.name, text);
   state.selectedCommentId = null;
-  state.lastEdit = null;
   render();
 });
 
@@ -185,9 +145,9 @@ editor.addEventListener('keydown', (e) => {
     e.preventDefault();
     const s = editor.selectionStart;
     const en = editor.selectionEnd;
-    state.markdown = state.markdown.slice(0, s) + '  ' + state.markdown.slice(en);
+    adapter.markdown = adapter.markdown.slice(0, s) + '  ' + adapter.markdown.slice(en);
     editor.selectionStart = editor.selectionEnd = s + 2;
-    editor.value = state.markdown;
+    editor.value = adapter.markdown;
   }
 });
 
@@ -197,29 +157,18 @@ editor.addEventListener('mouseup', () => {
 });
 
 editor.addEventListener('input', () => {
-  state.markdown = editor.value;
+  adapter.markdown = editor.value;
 });
 
 commentForm.addEventListener('submit', async (e) => {
   e.preventDefault();
-  if (!state.notePath) return;
+  if (!adapter.notePath) return;
   const body = newBody.value.trim();
   if (!body) return;
   const original = newOriginal.value;
   const replacement = newReplacement.value;
-  const comment: Comment = {
-    id: uid(),
-    createdAt: now(),
-    updatedAt: now(),
-    body,
-    status: 'pending',
-    replies: [],
-  };
-  if (original) {
-    comment.suggestedEdit = { original, replacement };
-  }
-  state.sidecar.comments.push(comment);
-  await persist();
+  const suggestedEdit = original ? { original, replacement } : undefined;
+  const comment = await adapter.addComment(body, suggestedEdit);
   newBody.value = '';
   newOriginal.value = '';
   newReplacement.value = '';
@@ -228,9 +177,11 @@ commentForm.addEventListener('submit', async (e) => {
 });
 
 applyBtn.addEventListener('click', () => {
-  const pending = state.sidecar.comments.find((c) => c.status === 'pending' && c.suggestedEdit);
-  if (pending) applyComment(pending.id);
+  const pending = adapter.pendingWithEdits();
+  if (pending[0]) applyComment(pending[0].id);
 });
+
+applyAllBtn.addEventListener('click', applyAllPending);
 
 undoBtn.addEventListener('click', undoLast);
 
