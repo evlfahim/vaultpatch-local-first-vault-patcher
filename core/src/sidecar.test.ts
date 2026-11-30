@@ -96,6 +96,20 @@ describe('sidecar round-trip edge cases', () => {
     }
   });
 
+  it('FsSidecarStore list normalizes path separators in notePath', async () => {
+    const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'vp-'));
+    try {
+      const store = new FsSidecarStore(dir);
+      await store.write({ version: 1, notePath: 'sub/dir/note.md', comments: [] });
+      const list = await store.list();
+      expect(list).toHaveLength(1);
+      expect(list[0]?.notePath).toBe('sub/dir/note.md');
+      expect(list[0]?.notePath).not.toContain('\\');
+    } finally {
+      await fs.rm(dir, { recursive: true, force: true });
+    }
+  });
+
   it('FsSidecarStore list returns empty for missing root', async () => {
     const store = new FsSidecarStore(path.join(os.tmpdir(), 'vp-nonexistent-' + Date.now()));
     expect(await store.list()).toEqual([]);

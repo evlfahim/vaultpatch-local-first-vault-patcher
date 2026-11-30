@@ -56,7 +56,7 @@ export class FsSidecarStore implements SidecarStore {
         if (e.isDirectory()) {
           await walk(abs);
         } else if (e.name.endsWith('.vaultpatch.yaml')) {
-          const rel = path.relative(this.rootDir, abs).replace(/\.vaultpatch\.yaml$/, '');
+          const rel = path.relative(this.rootDir, abs).replace(/\.vaultpatch\.yaml$/, '').split(path.sep).join('/');
           out.push(await this.read(rel));
         }
       }

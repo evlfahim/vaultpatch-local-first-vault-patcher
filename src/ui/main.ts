@@ -153,10 +153,20 @@ async function refreshSearchResults() {
     const div = document.createElement('div');
     div.className = 'sr-item';
     div.innerHTML = `<div>${escapeHtml(r.comment.body)}</div><div class="sr-note">${escapeHtml(r.notePath)} · ${r.comment.status}</div>`;
-    div.onclick = () => {
-      if (r.notePath !== adapter.notePath) {
-        alert(`Comment is in "${r.notePath}" (not the currently open note).`);
+    div.onclick = async () => {
+      if (r.notePath === adapter.notePath) {
+        state.selectedCommentId = r.comment.id;
+        renderComments();
+        return;
       }
+      if (!adapter.hasCachedNote(r.notePath)) {
+        alert(`"${r.notePath}" is not open in this demo (only notes opened via the file picker are available).`);
+        return;
+      }
+      await adapter.loadNote(r.notePath);
+      state.selectedCommentId = r.comment.id;
+      render();
+      refreshSearchResults();
     };
     searchResults.appendChild(div);
   }

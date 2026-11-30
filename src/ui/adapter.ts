@@ -24,6 +24,7 @@ import {
  */
 export class VaultPatchAdapter {
   private store: MemorySidecarStore;
+  private markdownCache = new Map<string, string>();
   notePath = '';
   markdown = '';
   sidecar: Sidecar = createSidecar('');
@@ -35,12 +36,27 @@ export class VaultPatchAdapter {
   }
 
   async openNote(notePath: string, markdown: string): Promise<void> {
+    if (this.notePath && this.notePath !== notePath && this.markdown) {
+      this.markdownCache.set(this.notePath, this.markdown);
+    }
     this.notePath = notePath;
+    this.markdownCache.set(notePath, markdown);
     this.markdown = markdown;
     this.sidecar = await this.store.read(notePath);
     this.sidecar.notePath = notePath;
     this.lastEdit = null;
     this.lastSession = null;
+  }
+
+  hasCachedNote(notePath: string): boolean {
+    return this.markdownCache.has(notePath);
+  }
+
+  /** Load a note by path, reusing cached markdown when available. */
+  async loadNote(notePath: string): Promise<void> {
+    if (notePath === this.notePath) return;
+    const cached = this.markdownCache.get(notePath);
+    await this.openNote(notePath, cached ?? '');
   }
 
   async persist(): Promise<void> {

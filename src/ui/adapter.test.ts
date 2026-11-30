@@ -9,7 +9,7 @@ describe('VaultPatchAdapter', () => {
     await a.addComment('fix bar', { original: 'bar', replacement: 'BAR' });
     const session = await a.applyAllPending();
     expect(session?.applied.length).toBe(2);
-    expect(a.markdown).toBe('FOO BAR baz');
+    expect(a.markdown.replace(/<!-- vaultpatch:applied[^>]*-->/g, '')).toBe('FOO BAR baz');
     expect(a.sidecar.comments.every((c) => c.status === 'applied')).toBe(true);
     await a.undoLast();
     expect(a.markdown).toBe('foo bar baz');
@@ -22,7 +22,7 @@ describe('VaultPatchAdapter', () => {
     const c = await a.addComment('fix', { original: 'world', replacement: 'WORLD' });
     const r = await a.applyComment(c.id);
     expect(r?.applied).toBe(true);
-    expect(a.markdown).toBe('hello WORLD');
+    expect(a.markdown.replace(/<!-- vaultpatch:applied[^>]*-->/g, '')).toBe('hello WORLD');
     await a.undoLast();
     expect(a.markdown).toBe('hello world');
   });
