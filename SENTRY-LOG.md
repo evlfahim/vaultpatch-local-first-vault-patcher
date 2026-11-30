@@ -1,0 +1,2 @@
+- 2026-12-01 03:09 Step 1 done: Scaffolded VaultPatch: npm workspaces with core/ (@vaultpatch/core, zero UI deps, zod dep declared) and src/ui (vanilla TS + Vite). TypeScript strict config, Vitest configured, index.html + placeholder UI, README. Verified: npm install, tsc --noEmit, vitest (1 passing smoke test), vite build all succeed.
+- 2026-12-01 03:12 Step 2 done: core/types.ts with zod schemas (SuggestedEdit, Comment, Sidecar), createSidecar/parseSidecar helpers, unit tests; npm test + tsc pass.

@@ -29,7 +29,7 @@ Wrap the core as an Obsidian plugin (TypeScript, same core library) with a sideb
 
 ## Steps
 - [x] 1. Scaffold project: npm init, TypeScript, Vite, Vitest; add a core/ package with zero UI deps
-- [ ] 2. Define the data model: Comment, SuggestedEdit, Sidecar types in core/types.ts with zod validation
+- [x] 2. Define the data model: Comment, SuggestedEdit, Sidecar types in core/types.ts with zod validation
 - [ ] 3. Implement sidecar read/write in core/sidecar.ts (.vaultpatch.yaml per note, create if missing)
 - [ ] 4. Implement patch engine in core/patch.ts: apply suggested edits to markdown, produce diffs, support undo
 - [ ] 5. Write unit tests for sidecar round-trip and patch apply/undo (npm test)
