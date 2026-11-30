@@ -32,6 +32,18 @@
         </section>
         <aside class="comment-pane">
           <div class="pane-header"><span>Review comments</span></div>
+          <div class="search-bar">
+            <input id="search-input" type="text" placeholder="Search comments…" />
+            <select id="status-filter">
+              <option value="all">All statuses</option>
+              <option value="pending">Pending</option>
+              <option value="applied">Applied</option>
+              <option value="resolved">Resolved</option>
+              <option value="dismissed">Dismissed</option>
+            </select>
+            <button id="export-btn" class="btn small" title="Export clean note">Export clean</button>
+          </div>
+          <div id="search-results" class="search-results" hidden></div>
           <form id="comment-form" class="comment-form">
             <textarea id="new-body" placeholder="Comment body…" rows="2" required></textarea>
             <input id="new-original" type="text" placeholder="Original text (auto-filled from selection)" />

@@ -1,5 +1,9 @@
 import {
   MemorySidecarStore,
+  searchSidecars,
+  exportCleanNote,
+  type SearchFilter,
+  type SearchResult,
   createSidecar,
   applyEdit,
   applyAll,
@@ -143,5 +147,16 @@ export class VaultPatchAdapter {
     if (this.lastEdit) return this.lastEdit.diff;
     if (this.lastSession) return diffLines(this.lastSession.original, this.lastSession.current);
     return null;
+  }
+
+  /** Search comments across all sidecars in the store. */
+  async searchAll(filter: SearchFilter): Promise<SearchResult[]> {
+    const sidecars = await this.store.list();
+    return searchSidecars(sidecars, filter);
+  }
+
+  /** Export the current note as a clean markdown string. */
+  exportClean(opts: { applyPending?: boolean } = {}): string {
+    return exportCleanNote(this.markdown, this.sidecar, opts);
   }
 }

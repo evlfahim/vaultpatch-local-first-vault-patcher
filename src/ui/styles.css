@@ -49,3 +49,10 @@ body { background: var(--bg); color: var(--text); font: 14px/1.5 system-ui, sans
 .btn:disabled { opacity: 0.4; cursor: not-allowed; }
 .btn.small { padding: 3px 8px; font-size: 12px; }
 .empty { padding: 24px; text-align: center; color: var(--muted); }
+
+.search-bar { display: flex; gap: 6px; padding: 8px; border-bottom: 1px solid var(--border, #333); }
+.search-bar input { flex: 1; }
+.search-results { max-height: 200px; overflow-y: auto; border-bottom: 1px solid var(--border, #333); font-size: 12px; }
+.search-results .sr-item { padding: 6px 8px; cursor: pointer; border-bottom: 1px solid rgba(128,128,128,.15); }
+.search-results .sr-item:hover { background: rgba(128,128,128,.12); }
+.search-results .sr-note { opacity: .7; font-size: 11px; }

@@ -35,7 +35,7 @@ Wrap the core as an Obsidian plugin (TypeScript, same core library) with a sideb
 - [x] 5. Write unit tests for sidecar round-trip and patch apply/undo (npm test)
 - [x] 6. Build the local web UI: file picker, editor view, comment panel, apply/undo buttons
 - [x] 7. Wire UI to core via a thin adapter; add batch apply-all with confirmation
-- [ ] 8. Add search/filter across vault sidecars and a clean-note export
+- [x] 8. Add search/filter across vault sidecars and a clean-note export
 - [ ] 9. Add keyboard shortcuts and hotkeys for add-comment, apply, undo
 - [ ] 10. Add README: how to run the web app, how to use the core library, and how to wrap it as an Obsidian plugin
 - [ ] 11. Package core as an npm-style module and document the plugin integration path
