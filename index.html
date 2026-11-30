@@ -15,6 +15,7 @@
             <input id="file-input" type="file" accept=".md,.markdown,.txt" hidden />
           </label>
           <span id="current-file" class="current-file">No note open</span>
+          <button id="shortcuts-btn" class="btn small" title="Keyboard shortcuts (?)">?</button>
         </div>
       </header>
       <main class="layout">
@@ -53,6 +54,21 @@
           <ul id="comment-list" class="comment-list"></ul>
         </aside>
       </main>
+    </div>
+    <div id="shortcuts-overlay" class="shortcuts-overlay" hidden>
+      <div class="shortcuts-modal">
+        <div class="shortcuts-head"><h2>Keyboard shortcuts</h2><button id="shortcuts-close" class="btn small">Close</button></div>
+        <table class="shortcuts-table">
+          <tbody>
+            <tr><td><kbd>⌘</kbd>/<kbd>Ctrl</kbd> + <kbd>Enter</kbd></td><td>Add comment</td></tr>
+            <tr><td><kbd>⌘</kbd>/<kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>Enter</kbd></td><td>Apply all pending edits</td></tr>
+            <tr><td><kbd>⌘</kbd>/<kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>A</kbd></td><td>Apply first pending edit</td></tr>
+            <tr><td><kbd>⌘</kbd>/<kbd>Ctrl</kbd> + <kbd>Z</kbd></td><td>Undo last edit</td></tr>
+            <tr><td><kbd>?</kbd></td><td>Toggle this help</td></tr>
+            <tr><td><kbd>Esc</kbd></td><td>Close help</td></tr>
+          </tbody>
+        </table>
+      </div>
     </div>
     <script type="module" src="/src/ui/main.ts"></script>
   </body>

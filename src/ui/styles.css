@@ -56,3 +56,12 @@ body { background: var(--bg); color: var(--text); font: 14px/1.5 system-ui, sans
 .search-results .sr-item { padding: 6px 8px; cursor: pointer; border-bottom: 1px solid rgba(128,128,128,.15); }
 .search-results .sr-item:hover { background: rgba(128,128,128,.12); }
 .search-results .sr-note { opacity: .7; font-size: 11px; }
+.shortcuts-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.6); display: flex; align-items: center; justify-content: center; z-index: 100; }
+.shortcuts-overlay[hidden] { display: none; }
+.shortcuts-modal { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 20px; min-width: 420px; max-width: 90vw; }
+.shortcuts-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+.shortcuts-head h2 { margin: 0; font-size: 16px; }
+.shortcuts-table { width: 100%; border-collapse: collapse; }
+.shortcuts-table td { padding: 6px 8px; border-bottom: 1px solid var(--border); font-size: 13px; }
+.shortcuts-table td:first-child { color: var(--muted); white-space: nowrap; }
+kbd { background: var(--panel-2); border: 1px solid var(--border); border-bottom-width: 2px; border-radius: 4px; padding: 1px 6px; font: 11px ui-monospace, monospace; color: var(--text); }

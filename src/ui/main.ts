@@ -27,6 +27,9 @@ const searchInput = $<HTMLInputElement>('search-input');
 const statusFilter = $<HTMLSelectElement>('status-filter');
 const searchResults = $('search-results');
 const exportBtn = $<HTMLButtonElement>('export-btn');
+const shortcutsBtn = $<HTMLButtonElement>('shortcuts-btn');
+const shortcutsOverlay = $('shortcuts-overlay');
+const shortcutsClose = $<HTMLButtonElement>('shortcuts-close');
 
 function escapeHtml(s: string): string {
   return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -112,9 +115,7 @@ function renderComments() {
   }
 }
 
-async function setStatus(id: string, status: Comment['status']) {
-  await adapter.setStatus(id, status);
-  async function refreshSearchResults() {
+async function refreshSearchResults() {
   const q = searchInput.value.trim();
   const status = statusFilter.value as 'all' | Comment['status'];
   if (!q && status === 'all') { searchResults.hidden = true; searchResults.innerHTML = ''; return; }
@@ -135,22 +136,10 @@ async function setStatus(id: string, status: Comment['status']) {
   }
 }
 
-searchInput.addEventListener('input', () => { renderComments(); refreshSearchResults(); });
-statusFilter.addEventListener('change', () => { renderComments(); refreshSearchResults(); });
-
-exportBtn.addEventListener('click', () => {
-  if (!adapter.notePath) return;
-  const clean = adapter.exportClean({ applyPending: false });
-  const blob = new Blob([clean], { type: 'text/markdown' });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = adapter.notePath.replace(/\.md$/i, '') + '.clean.md';
-  a.click();
-  URL.revokeObjectURL(url);
-});
-
-render();
+async function setStatus(id: string, status: Comment['status']) {
+  await adapter.setStatus(id, status);
+  render();
+  refreshSearchResults();
 }
 
 async function applyComment(id: string) {
@@ -158,43 +147,8 @@ async function applyComment(id: string) {
   if (result && !result.applied) {
     alert(`Original text not found in note: "${result.original}"`);
   }
-  async function refreshSearchResults() {
-  const q = searchInput.value.trim();
-  const status = statusFilter.value as 'all' | Comment['status'];
-  if (!q && status === 'all') { searchResults.hidden = true; searchResults.innerHTML = ''; return; }
-  const results = await adapter.searchAll({ query: q || undefined, status });
-  searchResults.hidden = false;
-  if (results.length === 0) { searchResults.innerHTML = '<div class="sr-item">No matching comments.</div>'; return; }
-  searchResults.innerHTML = '';
-  for (const r of results) {
-    const div = document.createElement('div');
-    div.className = 'sr-item';
-    div.innerHTML = `<div>${escapeHtml(r.comment.body)}</div><div class="sr-note">${escapeHtml(r.notePath)} · ${r.comment.status}</div>`;
-    div.onclick = () => {
-      if (r.notePath !== adapter.notePath) {
-        alert(`Comment is in "${r.notePath}" (not the currently open note).`);
-      }
-    };
-    searchResults.appendChild(div);
-  }
-}
-
-searchInput.addEventListener('input', () => { renderComments(); refreshSearchResults(); });
-statusFilter.addEventListener('change', () => { renderComments(); refreshSearchResults(); });
-
-exportBtn.addEventListener('click', () => {
-  if (!adapter.notePath) return;
-  const clean = adapter.exportClean({ applyPending: false });
-  const blob = new Blob([clean], { type: 'text/markdown' });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = adapter.notePath.replace(/\.md$/i, '') + '.clean.md';
-  a.click();
-  URL.revokeObjectURL(url);
-});
-
-render();
+  render();
+  refreshSearchResults();
 }
 
 async function applyAllPending() {
@@ -206,72 +160,33 @@ async function applyAllPending() {
   if (session && session.applied.length === 0) {
     alert('None of the pending edits matched the note text.');
   }
-  async function refreshSearchResults() {
-  const q = searchInput.value.trim();
-  const status = statusFilter.value as 'all' | Comment['status'];
-  if (!q && status === 'all') { searchResults.hidden = true; searchResults.innerHTML = ''; return; }
-  const results = await adapter.searchAll({ query: q || undefined, status });
-  searchResults.hidden = false;
-  if (results.length === 0) { searchResults.innerHTML = '<div class="sr-item">No matching comments.</div>'; return; }
-  searchResults.innerHTML = '';
-  for (const r of results) {
-    const div = document.createElement('div');
-    div.className = 'sr-item';
-    div.innerHTML = `<div>${escapeHtml(r.comment.body)}</div><div class="sr-note">${escapeHtml(r.notePath)} · ${r.comment.status}</div>`;
-    div.onclick = () => {
-      if (r.notePath !== adapter.notePath) {
-        alert(`Comment is in "${r.notePath}" (not the currently open note).`);
-      }
-    };
-    searchResults.appendChild(div);
-  }
-}
-
-searchInput.addEventListener('input', () => { renderComments(); refreshSearchResults(); });
-statusFilter.addEventListener('change', () => { renderComments(); refreshSearchResults(); });
-
-exportBtn.addEventListener('click', () => {
-  if (!adapter.notePath) return;
-  const clean = adapter.exportClean({ applyPending: false });
-  const blob = new Blob([clean], { type: 'text/markdown' });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = adapter.notePath.replace(/\.md$/i, '') + '.clean.md';
-  a.click();
-  URL.revokeObjectURL(url);
-});
-
-render();
+  render();
+  refreshSearchResults();
 }
 
 async function undoLast() {
   await adapter.undoLast();
-  async function refreshSearchResults() {
-  const q = searchInput.value.trim();
-  const status = statusFilter.value as 'all' | Comment['status'];
-  if (!q && status === 'all') { searchResults.hidden = true; searchResults.innerHTML = ''; return; }
-  const results = await adapter.searchAll({ query: q || undefined, status });
-  searchResults.hidden = false;
-  if (results.length === 0) { searchResults.innerHTML = '<div class="sr-item">No matching comments.</div>'; return; }
-  searchResults.innerHTML = '';
-  for (const r of results) {
-    const div = document.createElement('div');
-    div.className = 'sr-item';
-    div.innerHTML = `<div>${escapeHtml(r.comment.body)}</div><div class="sr-note">${escapeHtml(r.notePath)} · ${r.comment.status}</div>`;
-    div.onclick = () => {
-      if (r.notePath !== adapter.notePath) {
-        alert(`Comment is in "${r.notePath}" (not the currently open note).`);
-      }
-    };
-    searchResults.appendChild(div);
-  }
+  render();
+  refreshSearchResults();
 }
 
-searchInput.addEventListener('input', () => { renderComments(); refreshSearchResults(); });
-statusFilter.addEventListener('change', () => { renderComments(); refreshSearchResults(); });
+async function addCommentFromForm() {
+  if (!adapter.notePath) return;
+  const body = newBody.value.trim();
+  if (!body) return;
+  const original = newOriginal.value;
+  const replacement = newReplacement.value;
+  const suggestedEdit = original ? { original, replacement } : undefined;
+  const comment = await adapter.addComment(body, suggestedEdit);
+  newBody.value = '';
+  newOriginal.value = '';
+  newReplacement.value = '';
+  state.selectedCommentId = comment.id;
+  render();
+  refreshSearchResults();
+}
 
-exportBtn.addEventListener('click', () => {
+function exportClean() {
   if (!adapter.notePath) return;
   const clean = adapter.exportClean({ applyPending: false });
   const blob = new Blob([clean], { type: 'text/markdown' });
@@ -281,54 +196,27 @@ exportBtn.addEventListener('click', () => {
   a.download = adapter.notePath.replace(/\.md$/i, '') + '.clean.md';
   a.click();
   URL.revokeObjectURL(url);
-});
-
-render();
 }
 
+function applyFirstPending() {
+  const pending = adapter.pendingWithEdits();
+  if (pending[0]) applyComment(pending[0].id);
+}
+
+function toggleShortcuts(force?: boolean) {
+  const show = force ?? shortcutsOverlay.hidden;
+  shortcutsOverlay.hidden = !show;
+}
+
+// ---------- events ----------
 fileInput.addEventListener('change', async () => {
   const file = fileInput.files?.[0];
   if (!file) return;
   const text = await file.text();
   await adapter.openNote(file.name, text);
   state.selectedCommentId = null;
-  async function refreshSearchResults() {
-  const q = searchInput.value.trim();
-  const status = statusFilter.value as 'all' | Comment['status'];
-  if (!q && status === 'all') { searchResults.hidden = true; searchResults.innerHTML = ''; return; }
-  const results = await adapter.searchAll({ query: q || undefined, status });
-  searchResults.hidden = false;
-  if (results.length === 0) { searchResults.innerHTML = '<div class="sr-item">No matching comments.</div>'; return; }
-  searchResults.innerHTML = '';
-  for (const r of results) {
-    const div = document.createElement('div');
-    div.className = 'sr-item';
-    div.innerHTML = `<div>${escapeHtml(r.comment.body)}</div><div class="sr-note">${escapeHtml(r.notePath)} · ${r.comment.status}</div>`;
-    div.onclick = () => {
-      if (r.notePath !== adapter.notePath) {
-        alert(`Comment is in "${r.notePath}" (not the currently open note).`);
-      }
-    };
-    searchResults.appendChild(div);
-  }
-}
-
-searchInput.addEventListener('input', () => { renderComments(); refreshSearchResults(); });
-statusFilter.addEventListener('change', () => { renderComments(); refreshSearchResults(); });
-
-exportBtn.addEventListener('click', () => {
-  if (!adapter.notePath) return;
-  const clean = adapter.exportClean({ applyPending: false });
-  const blob = new Blob([clean], { type: 'text/markdown' });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = adapter.notePath.replace(/\.md$/i, '') + '.clean.md';
-  a.click();
-  URL.revokeObjectURL(url);
-});
-
-render();
+  render();
+  refreshSearchResults();
 });
 
 editor.addEventListener('keydown', (e) => {
@@ -351,101 +239,40 @@ editor.addEventListener('input', () => {
   adapter.markdown = editor.value;
 });
 
-commentForm.addEventListener('submit', async (e) => {
+commentForm.addEventListener('submit', (e) => {
   e.preventDefault();
-  if (!adapter.notePath) return;
-  const body = newBody.value.trim();
-  if (!body) return;
-  const original = newOriginal.value;
-  const replacement = newReplacement.value;
-  const suggestedEdit = original ? { original, replacement } : undefined;
-  const comment = await adapter.addComment(body, suggestedEdit);
-  newBody.value = '';
-  newOriginal.value = '';
-  newReplacement.value = '';
-  state.selectedCommentId = comment.id;
-  async function refreshSearchResults() {
-  const q = searchInput.value.trim();
-  const status = statusFilter.value as 'all' | Comment['status'];
-  if (!q && status === 'all') { searchResults.hidden = true; searchResults.innerHTML = ''; return; }
-  const results = await adapter.searchAll({ query: q || undefined, status });
-  searchResults.hidden = false;
-  if (results.length === 0) { searchResults.innerHTML = '<div class="sr-item">No matching comments.</div>'; return; }
-  searchResults.innerHTML = '';
-  for (const r of results) {
-    const div = document.createElement('div');
-    div.className = 'sr-item';
-    div.innerHTML = `<div>${escapeHtml(r.comment.body)}</div><div class="sr-note">${escapeHtml(r.notePath)} · ${r.comment.status}</div>`;
-    div.onclick = () => {
-      if (r.notePath !== adapter.notePath) {
-        alert(`Comment is in "${r.notePath}" (not the currently open note).`);
-      }
-    };
-    searchResults.appendChild(div);
-  }
-}
+  addCommentFromForm();
+});
 
 searchInput.addEventListener('input', () => { renderComments(); refreshSearchResults(); });
 statusFilter.addEventListener('change', () => { renderComments(); refreshSearchResults(); });
-
-exportBtn.addEventListener('click', () => {
-  if (!adapter.notePath) return;
-  const clean = adapter.exportClean({ applyPending: false });
-  const blob = new Blob([clean], { type: 'text/markdown' });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = adapter.notePath.replace(/\.md$/i, '') + '.clean.md';
-  a.click();
-  URL.revokeObjectURL(url);
-});
-
-render();
-});
-
-applyBtn.addEventListener('click', () => {
-  const pending = adapter.pendingWithEdits();
-  if (pending[0]) applyComment(pending[0].id);
-});
-
+exportBtn.addEventListener('click', exportClean);
+applyBtn.addEventListener('click', applyFirstPending);
 applyAllBtn.addEventListener('click', applyAllPending);
-
 undoBtn.addEventListener('click', undoLast);
+shortcutsBtn.addEventListener('click', () => toggleShortcuts(true));
+shortcutsClose.addEventListener('click', () => toggleShortcuts(false));
+shortcutsOverlay.addEventListener('click', (e) => { if (e.target === shortcutsOverlay) toggleShortcuts(false); });
 
-async function refreshSearchResults() {
-  const q = searchInput.value.trim();
-  const status = statusFilter.value as 'all' | Comment['status'];
-  if (!q && status === 'all') { searchResults.hidden = true; searchResults.innerHTML = ''; return; }
-  const results = await adapter.searchAll({ query: q || undefined, status });
-  searchResults.hidden = false;
-  if (results.length === 0) { searchResults.innerHTML = '<div class="sr-item">No matching comments.</div>'; return; }
-  searchResults.innerHTML = '';
-  for (const r of results) {
-    const div = document.createElement('div');
-    div.className = 'sr-item';
-    div.innerHTML = `<div>${escapeHtml(r.comment.body)}</div><div class="sr-note">${escapeHtml(r.notePath)} · ${r.comment.status}</div>`;
-    div.onclick = () => {
-      if (r.notePath !== adapter.notePath) {
-        alert(`Comment is in "${r.notePath}" (not the currently open note).`);
-      }
-    };
-    searchResults.appendChild(div);
-  }
-}
+// ---------- keyboard shortcuts ----------
+const isEditable = (t: EventTarget | null) => {
+  const el = t as HTMLElement | null;
+  if (!el) return false;
+  const tag = el.tagName;
+  return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || el.isContentEditable;
+};
 
-searchInput.addEventListener('input', () => { renderComments(); refreshSearchResults(); });
-statusFilter.addEventListener('change', () => { renderComments(); refreshSearchResults(); });
-
-exportBtn.addEventListener('click', () => {
-  if (!adapter.notePath) return;
-  const clean = adapter.exportClean({ applyPending: false });
-  const blob = new Blob([clean], { type: 'text/markdown' });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = adapter.notePath.replace(/\.md$/i, '') + '.clean.md';
-  a.click();
-  URL.revokeObjectURL(url);
+document.addEventListener('keydown', (e) => {
+  const mod = e.metaKey || e.ctrlKey;
+  // Escape closes overlay
+  if (e.key === 'Escape' && !shortcutsOverlay.hidden) { toggleShortcuts(false); return; }
+  // ? opens shortcuts (when not typing)
+  if (e.key === '?' && !mod && !isEditable(e.target)) { e.preventDefault(); toggleShortcuts(); return; }
+  if (!mod) return;
+  if (e.key === 'Enter' && e.shiftKey) { e.preventDefault(); applyAllPending(); return; }
+  if (e.key === 'Enter') { e.preventDefault(); addCommentFromForm(); return; }
+  if (e.key.toLowerCase() === 'a' && e.shiftKey) { e.preventDefault(); applyFirstPending(); return; }
+  if (e.key.toLowerCase() === 'z') { e.preventDefault(); undoLast(); return; }
 });
 
 render();
