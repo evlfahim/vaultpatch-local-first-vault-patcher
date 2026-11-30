@@ -1,0 +1,60 @@
+import { describe, it, expect } from 'vitest';
+import { applyEdit, applyAll, undoPatch, diffLines, renderDiff } from './patch';
+import { Comment } from './types';
+
+const mkComment = (id: string, original: string, replacement: string, status: Comment['status'] = 'pending'): Comment => ({
+  id,
+  createdAt: '2026-01-01T00:00:00Z',
+  updatedAt: '2026-01-01T00:00:00Z',
+  body: 'note',
+  status,
+  replies: [],
+  suggestedEdit: { original, replacement },
+});
+
+describe('applyEdit', () => {
+  it('applies a suggested edit and produces a diff', () => {
+    const r = applyEdit('hello world\nfoo', { original: 'world', replacement: 'there' }, 'c1');
+    expect(r.applied).toBe(true);
+    expect(r.after).toBe('hello there\nfoo');
+    expect(r.diff.some((l) => l.type === 'del' && l.line === 'hello world')).toBe(true);
+    expect(r.diff.some((l) => l.type === 'add' && l.line === 'hello there')).toBe(true);
+  });
+
+  it('reports no-match without throwing', () => {
+    const r = applyEdit('abc', { original: 'zzz', replacement: 'x' });
+    expect(r.applied).toBe(false);
+    expect(r.after).toBe('abc');
+    expect(r.occurrences).toBe(0);
+  });
+
+  it('counts occurrences', () => {
+    const r = applyEdit('a b a', { original: 'a', replacement: 'c' });
+    expect(r.occurrences).toBe(2);
+    expect(r.after).toBe('c b a');
+  });
+});
+
+describe('applyAll / undo', () => {
+  it('applies pending edits in order and skips non-pending', () => {
+    const md = 'one two\nthree four';
+    const comments = [
+      mkComment('c1', 'one', 'ONE'),
+      mkComment('c2', 'three', 'THREE', 'applied'),
+      mkComment('c3', 'four', 'FOUR'),
+    ];
+    const session = applyAll(md, comments, 'note.md');
+    expect(session.current).toBe('ONE two\nthree FOUR');
+    expect(session.applied.map((e) => e.commentId)).toEqual(['c1', 'c3']);
+    expect(undoPatch(session)).toBe(md);
+  });
+
+  it('diffLines marks context/add/del', () => {
+    const d = diffLines('a\nb', 'a\nc');
+    expect(d.filter((l) => l.type === 'context')).toHaveLength(1);
+    expect(d.filter((l) => l.type === 'del')).toHaveLength(1);
+    expect(d.filter((l) => l.type === 'add')).toHaveLength(1);
+    expect(renderDiff(d)).toContain('-b');
+    expect(renderDiff(d)).toContain('+c');
+  });
+});
