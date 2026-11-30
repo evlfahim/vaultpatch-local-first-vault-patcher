@@ -1,7 +1,7 @@
 import { promises as fs } from 'node:fs';
 import path from 'node:path';
-import { Sidecar } from './types';
-import { sidecarPathFor, parseSidecarYaml, serializeSidecar, SidecarStore } from './sidecar';
+import { Sidecar } from './types.js';
+import { sidecarPathFor, parseSidecarYaml, serializeSidecar, SidecarStore } from './sidecar.js';
 
 /** Filesystem-backed sidecar store rooted at a vault directory. */
 export class FsSidecarStore implements SidecarStore {

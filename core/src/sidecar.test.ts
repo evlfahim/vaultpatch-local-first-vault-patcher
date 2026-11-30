@@ -2,9 +2,9 @@ import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { promises as fs } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { MemorySidecarStore, sidecarPathFor, parseSidecarYaml, serializeSidecar } from './sidecar';
-import { FsSidecarStore } from './sidecar-fs';
-import { createSidecar, Sidecar } from './types';
+import { MemorySidecarStore, sidecarPathFor, parseSidecarYaml, serializeSidecar } from './sidecar.js';
+import { FsSidecarStore } from './sidecar-fs.js';
+import { createSidecar, Sidecar } from './types.js';
 
 describe('sidecarPathFor', () => {
   it('appends .vaultpatch.yaml', () => {

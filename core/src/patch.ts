@@ -1,4 +1,4 @@
-import { Comment, SuggestedEdit } from './types';
+import { Comment, SuggestedEdit } from './types.js';
 
 export interface DiffLine {
   type: 'add' | 'del' | 'context';

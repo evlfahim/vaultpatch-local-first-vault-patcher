@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { CommentSchema, SidecarSchema, createSidecar, parseSidecar } from './types';
+import { CommentSchema, SidecarSchema, createSidecar, parseSidecar } from './types.js';
 
 describe('types', () => {
   it('parses a valid sidecar', () => {

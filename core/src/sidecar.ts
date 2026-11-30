@@ -1,5 +1,5 @@
 import { parse as parseYaml, stringify as stringifyYaml } from 'yaml';
-import { Sidecar, SidecarSchema, createSidecar, parseSidecar } from './types';
+import { Sidecar, SidecarSchema, createSidecar, parseSidecar } from './types.js';
 
 /** Sidecar file path for a given vault-relative note path. */
 export function sidecarPathFor(notePath: string): string {

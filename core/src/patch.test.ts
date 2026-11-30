@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { applyEdit, applyAll, undoPatch, undoEdit, diffLines, renderDiff } from './patch';
-import { Comment } from './types';
+import { applyEdit, applyAll, undoPatch, undoEdit, diffLines, renderDiff } from './patch.js';
+import { Comment } from './types.js';
 
 const mkComment = (id: string, original: string, replacement: string, status: Comment['status'] = 'pending'): Comment => ({
   id,

@@ -39,7 +39,7 @@ Wrap the core as an Obsidian plugin (TypeScript, same core library) with a sideb
 - [x] 9. Add keyboard shortcuts and hotkeys for add-comment, apply, undo
 - [x] 10. Add README: how to run the web app, how to use the core library, and how to wrap it as an Obsidian plugin
 - [x] 11. Package core as an npm-style module and document the plugin integration path
-- [ ] 12. Fix core ESM imports: switch tsconfig to moduleResolution NodeNext and add .js extensions to relative imports in core/src
+- [x] 12. Fix core ESM imports: switch tsconfig to moduleResolution NodeNext and add .js extensions to relative imports in core/src
 - [ ] 13. Make applyEdit replace all occurrences (or report/require disambiguation) and surface occurrence count in the UI
 - [ ] 14. Insert vaultpatch markers into markdown on apply (or make exportCleanNote strip applied edits) so clean-note export actually works
 - [ ] 15. Make search results openable (click to load the note) and normalize path separators in FsSidecarStore.list()

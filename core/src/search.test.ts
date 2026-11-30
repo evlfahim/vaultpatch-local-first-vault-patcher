@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { searchSidecars, filterComments, exportCleanNote } from './search';
-import { createSidecar, type Comment } from './types';
+import { searchSidecars, filterComments, exportCleanNote } from './search.js';
+import { createSidecar, type Comment } from './types.js';
 
 function comment(id: string, body: string, status: Comment['status'] = 'pending', original?: string): Comment {
   const now = new Date().toISOString();

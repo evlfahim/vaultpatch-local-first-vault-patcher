@@ -1,5 +1,5 @@
-import { Comment, Sidecar } from './types';
-import { applyAll } from './patch';
+import { Comment, Sidecar } from './types.js';
+import { applyAll } from './patch.js';
 
 export interface SearchFilter {
   /** Case-insensitive substring matched against comment body and suggested edit text. */
