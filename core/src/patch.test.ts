@@ -28,9 +28,17 @@ describe('applyEdit', () => {
     expect(r.occurrences).toBe(0);
   });
 
-  it('counts occurrences', () => {
+  it('replaces all occurrences by default', () => {
     const r = applyEdit('a b a', { original: 'a', replacement: 'c' });
     expect(r.occurrences).toBe(2);
+    expect(r.replaced).toBe(2);
+    expect(r.after).toBe('c b c');
+  });
+
+  it('can replace only the first occurrence', () => {
+    const r = applyEdit('a b a', { original: 'a', replacement: 'c' }, '', { all: false });
+    expect(r.occurrences).toBe(2);
+    expect(r.replaced).toBe(1);
     expect(r.after).toBe('c b a');
   });
 });

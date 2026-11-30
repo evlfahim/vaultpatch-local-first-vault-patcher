@@ -1,5 +1,6 @@
 import './styles.css';
 import { VaultPatchAdapter } from './adapter';
+import { countOccurrences } from '@vaultpatch/core';
 import type { Comment } from '@vaultpatch/core';
 
 const adapter = new VaultPatchAdapter();
@@ -18,6 +19,7 @@ const applyBtn = $<HTMLButtonElement>('apply-btn');
 const applyAllBtn = $<HTMLButtonElement>('apply-all-btn');
 const undoBtn = $<HTMLButtonElement>('undo-btn');
 const diffPreview = $('diff-preview');
+const statusLine = $('status-line');
 const commentForm = $<HTMLFormElement>('comment-form');
 const newBody = $<HTMLTextAreaElement>('new-body');
 const newOriginal = $<HTMLInputElement>('new-original');
@@ -43,8 +45,28 @@ function render() {
   applyBtn.disabled = !adapter.notePath || pending.length === 0;
   applyAllBtn.disabled = !adapter.notePath || pending.length === 0;
   undoBtn.disabled = !adapter.lastEdit && !adapter.lastSession;
+  renderStatusLine();
   renderDiffPreview();
   renderComments();
+}
+
+function renderStatusLine() {
+  if (adapter.lastEdit) {
+    const r = adapter.lastEdit;
+    statusLine.textContent = r.applied
+      ? `Applied: replaced ${r.replaced} of ${r.occurrences} occurrence${r.occurrences === 1 ? '' : 's'}.`
+      : 'No match found.';
+    statusLine.hidden = false;
+    return;
+  }
+  if (adapter.lastSession) {
+    const total = adapter.lastSession.applied.reduce((n, r) => n + r.replaced, 0);
+    statusLine.textContent = `Applied ${adapter.lastSession.applied.length} edit${adapter.lastSession.applied.length === 1 ? '' : 's'} (${total} replacement${total === 1 ? '' : 's'}).`;
+    statusLine.hidden = false;
+    return;
+  }
+  statusLine.hidden = true;
+  statusLine.textContent = '';
 }
 
 function renderDiffPreview() {
@@ -78,8 +100,12 @@ function renderComments() {
     const li = document.createElement('li');
     li.className = 'comment-item';
     if (c.id === state.selectedCommentId) li.style.outline = '1px solid var(--accent)';
+    const occ = c.suggestedEdit ? countOccurrences(adapter.markdown, c.suggestedEdit.original) : 0;
+    const occBadge = c.suggestedEdit && c.status === 'pending'
+      ? `<span class="occ-badge" title="Occurrences of the original text in the note">${occ}×</span>`
+      : '';
     const suggested = c.suggestedEdit
-      ? `<div class="suggested"><span class="orig">− ${escapeHtml(c.suggestedEdit.original)}</span><br><span class="repl">+ ${escapeHtml(c.suggestedEdit.replacement)}</span></div>`
+      ? `<div class="suggested"><span class="orig">− ${escapeHtml(c.suggestedEdit.original)}</span>${occBadge}<br><span class="repl">+ ${escapeHtml(c.suggestedEdit.replacement)}</span></div>`
       : '';
     li.innerHTML = `
       <div class="meta"><span class="badge ${c.status}">${c.status}</span><span class="meta-time">${new Date(c.createdAt).toLocaleString()}</span></div>

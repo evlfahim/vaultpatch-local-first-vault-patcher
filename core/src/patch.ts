@@ -15,6 +15,8 @@ export interface EditResult {
   applied: boolean;
   /** Number of occurrences of the original text found in the note. */
   occurrences: number;
+  /** Number of occurrences actually replaced. */
+  replaced: number;
 }
 
 export interface PatchSession {
@@ -59,7 +61,7 @@ export function diffLines(before: string, after: string): DiffLine[] {
   return out;
 }
 
-function countOccurrences(text: string, needle: string): number {
+export function countOccurrences(text: string, needle: string): number {
   if (!needle) return 0;
   let count = 0;
   let idx = 0;
@@ -71,7 +73,13 @@ function countOccurrences(text: string, needle: string): number {
 }
 
 /** Apply a single suggested edit to markdown. Returns the result; does not throw on no-match. */
-export function applyEdit(markdown: string, edit: SuggestedEdit, commentId = ''): EditResult {
+export interface ApplyEditOptions {
+  /** Replace all occurrences (default true) or only the first. */
+  all?: boolean;
+}
+
+export function applyEdit(markdown: string, edit: SuggestedEdit, commentId = '', opts: ApplyEditOptions = {}): EditResult {
+  const all = opts.all !== false;
   const occurrences = countOccurrences(markdown, edit.original);
   if (occurrences === 0) {
     return {
@@ -83,9 +91,13 @@ export function applyEdit(markdown: string, edit: SuggestedEdit, commentId = '')
       diff: diffLines(markdown, markdown),
       applied: false,
       occurrences: 0,
+      replaced: 0,
     };
   }
-  const after = markdown.replace(edit.original, edit.replacement);
+  const after = all
+    ? markdown.split(edit.original).join(edit.replacement)
+    : markdown.replace(edit.original, edit.replacement);
+  const replaced = all ? occurrences : 1;
   return {
     commentId,
     original: edit.original,
@@ -95,6 +107,7 @@ export function applyEdit(markdown: string, edit: SuggestedEdit, commentId = '')
     diff: diffLines(markdown, after),
     applied: true,
     occurrences,
+    replaced,
   };
 }
 
